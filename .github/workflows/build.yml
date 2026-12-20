@@ -1,0 +1,21 @@
+name: Build VST3 + Installer
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ptKeyDetect-Lite-Setup
+          path: dist/ptKeyDetect-Lite-Setup.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ptKeyDetect-Lite-VST3-thu-cong
+          path: build/PtKeyDetect_artefacts/Release/VST3/
